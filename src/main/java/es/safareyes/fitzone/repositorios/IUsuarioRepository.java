@@ -1,4 +1,3 @@
-
 package es.safareyes.fitzone.repositorios;
 
 import es.safareyes.fitzone.modelos.Usuario;
@@ -12,4 +11,5 @@ public interface IUsuarioRepository extends JpaRepository<Usuario, Integer> {
 
     Optional<Usuario> findByNomContraseña(String nomContraseña);
 
+    boolean existsByNomContraseña(String nomContraseña);
 }

@@ -6,6 +6,10 @@ import es.safareyes.fitzone.dto.SocioDTO;
 import es.safareyes.fitzone.modelos.Plan;
 import es.safareyes.fitzone.modelos.Socio;
 import es.safareyes.fitzone.dto.EstadoSocioDTO;
+import es.safareyes.fitzone.modelos.Usuario;
+import es.safareyes.fitzone.repositorios.IUsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import java.text.Normalizer;
 import es.safareyes.fitzone.modelos.SocioPlan;
 import es.safareyes.fitzone.repositorios.ISocioRepository;
 import es.safareyes.fitzone.repositorios.ISocioPlanRepository;
@@ -32,6 +36,8 @@ public class SocioService {
     private final ISocioRepository socioRepository;
     private final ISocioPlanRepository socioPlanRepository;
     private final IPlanRepository planRepository;
+    private final IUsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     // GET 1: Buscar socios
     public Page<SocioDTO> buscarSocios(String nombre, String apellidos, String activo, Pageable pageable) {
@@ -79,6 +85,7 @@ public class SocioService {
     }
 
     // POST 1: Dar de alta un socio
+    // POST 1: Dar de alta un socio
     @Transactional
     public SocioDTO crearSocio(AltaSocioDTO datos) {
 
@@ -105,13 +112,12 @@ public class SocioService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un socio con ese email");
         }
 
-        // Comprobar la matrícula si se ha introducido
+        // Comprobar la matrícula
         String matricula = datos.getMatricula();
 
         if (matricula != null && !matricula.trim().isEmpty()) {
             matricula = matricula.toUpperCase();
 
-            // Comprobar el formato de matrícula según PostgreSQL
             if (!matricula.matches("[0-9]{4}[BCDFGHJKLMNPRSTVWXYZ]{3}")) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La matrícula no tiene un formato válido");
             }
@@ -119,11 +125,41 @@ public class SocioService {
             matricula = null;
         }
 
+        // Comprobar la contraseña
+        if (datos.getContraseña() == null || datos.getContraseña().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es obligatoria");
+        }
+
         // Buscar el plan elegido
         Plan plan = planRepository.findById(datos.getIdPlan())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe ese plan"));
 
-        // Crear el socio
+        // Generar nombre de usuario
+        String nombreUsuario = Normalizer.normalize(datos.getNombre().trim().toLowerCase(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .replaceAll("[^a-z0-9]+", "_")
+                .replaceAll("^_|_$", "");
+
+        nombreUsuario = "socio_" + nombreUsuario;
+
+        // Comprobar que el nombre de usuario no esté repetido
+        String nombreBase = nombreUsuario;
+        int contador = 2;
+
+        while (usuarioRepository.existsByNomContraseña(nombreUsuario)) {
+            nombreUsuario = nombreBase + "_" + contador;
+            contador++;
+        }
+
+        // Crear usuario
+        Usuario usuario = new Usuario();
+        usuario.setNomContraseña(nombreUsuario);
+        usuario.setContraseña(passwordEncoder.encode(datos.getContraseña()));
+        usuario.setRol(Usuario.Rol.SOCIO);
+
+        usuarioRepository.save(usuario);
+
+        // Crear socio
         Socio socio = new Socio();
         socio.setNombre(datos.getNombre());
         socio.setApellidos(datos.getApellidos());
@@ -133,6 +169,10 @@ public class SocioService {
         socio.setDni(dni);
         socio.setFechaAlta(LocalDateTime.now());
         socio.setActivo(Socio.EstadoSocio.ACTIVO);
+
+        // Relacionar socio con usuario
+        socio.setUsuario(usuario);
+        usuario.setSocio(socio);
 
         socio = socioRepository.save(socio);
 

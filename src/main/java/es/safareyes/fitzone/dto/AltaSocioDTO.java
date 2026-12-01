@@ -12,4 +12,5 @@ public class AltaSocioDTO {
     private String email;
     private String dni;
     private Integer idPlan;
+    private String contraseña;
 }
