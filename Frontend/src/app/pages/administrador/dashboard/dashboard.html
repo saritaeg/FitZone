@@ -1,0 +1,224 @@
+
+<div class="admin-container">
+
+  <!-- MENÚ LATERAL -->
+  <aside class="sidebar">
+
+    <div class="logo">
+      <span class="logo-f">F</span>
+      <span>FitZone</span>
+    </div>
+
+    <nav class="menu">
+      <a class="menu-item activo">⌂ <span>Inicio</span></a>
+      <a class="menu-item">♙ <span>Socios</span></a>
+      <a class="menu-item">€ <span>Cuotas y Planes</span></a>
+      <a class="menu-item">▦ <span>Actividades</span></a>
+      <a class="menu-item">▤ <span>Informes</span></a>
+    </nav>
+
+    <div class="perfil">
+      <strong>Administrador</strong>
+      <small>Rol: ADMIN</small>
+
+      <button class="cerrar-sesion" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="contenido">
+
+    <!-- CABECERA -->
+    <header class="cabecera">
+
+      <div class="buscador">
+        <span>⌕</span>
+        <input type="text" placeholder="Buscar socio por DNI o Nombre...">
+      </div>
+
+      <div class="cabecera-derecha">
+        <span>Panel de administración</span>
+        <span class="campana">♧</span>
+      </div>
+
+    </header>
+
+    <!-- ESTADÍSTICAS -->
+    <!-- ESTADÍSTICAS -->
+    <section class="estadisticas">
+
+      <article class="tarjeta">
+        <span class="tarjeta-titulo">Aforo actual</span>
+
+        <div class="dato-principal">
+          {{ estadisticas?.personasDentro ?? 0 }}
+          <span>/{{ estadisticas?.aforoMaximo ?? 150 }}</span>
+        </div>
+
+        <div class="barra">
+          <div
+            class="barra-progreso aforo"
+            [style.width.%]="porcentajeAforo">
+          </div>
+        </div>
+
+        <small class="texto-naranja">
+          {{ porcentajeAforo }}% · Quedan {{ plazasLibres }} plazas
+        </small>
+      </article>
+
+      <article class="tarjeta">
+        <span class="tarjeta-titulo">Socios</span>
+
+        <div class="dato-principal">{{ totalSocios }}</div>
+
+        <div class="detalle-socios">
+          <span class="activos">{{ estadisticas?.sociosActivos ?? 0 }} activos</span>
+          <span class="inactivos">{{ estadisticas?.sociosInactivos ?? 0 }} inactivos</span>
+        </div>
+      </article>
+
+      <article class="tarjeta">
+        <span class="tarjeta-titulo">Cuotas pendientes</span>
+
+        <div class="dato-principal">
+          {{ estadisticas?.cuotasPendientes ?? 0 }}
+        </div>
+
+        <button class="boton-secundario">
+          Ver morosos
+        </button>
+      </article>
+
+      <article class="tarjeta">
+        <span class="tarjeta-titulo">Ingresos del mes</span>
+
+        <div class="dato-principal">
+          {{ (estadisticas?.ingresosMes ?? 0) | number:'1.2-2' }}€
+        </div>
+
+        <small class="texto-gris">Solo cuotas pagadas</small>
+      </article>
+
+    </section>
+    <!-- TABLA Y ACCIONES -->
+    <section class="zona-inferior">
+
+      <!-- CONTROL DE ACCESOS -->
+      <article class="panel accesos-panel">
+
+        <div class="panel-cabecera">
+          <h2>Control de tornos y accesos</h2>
+
+          <div class="filtros">
+            <input type="text" placeholder="DNI o nombre...">
+
+            <select>
+              <option>Todos</option>
+              <option>Entrada</option>
+              <option>Salida</option>
+            </select>
+
+            <button>Ver todos</button>
+          </div>
+        </div>
+
+        <div class="tabla-contenedor">
+          <table>
+
+            <thead>
+            <tr>
+              <th>Fecha / Hora</th>
+              <th>Socio</th>
+              <th>DNI</th>
+              <th>Tipo</th>
+              <th>Resultado</th>
+              <th>Motivo</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+              @for (acceso of accesos; track $index) {
+                <tr>
+                  <td>
+                    {{ acceso.fecha | date:'dd/MM/yyyy' }}<br>
+                    {{ acceso.horaEntrada | date:'HH:mm' }}h
+                  </td>
+
+                  <td>
+                    {{ acceso.nombreSocio }}<br>
+                    {{ acceso.apellidosSocio }}
+                  </td>
+
+                  <td>{{ acceso.dni }}</td>
+
+                  <td>{{ acceso.tipo }}</td>
+
+                  <td>
+                    @if (acceso.resultado === 'PERMITIDO') {
+                      <span class="resultado permitido">Permitido</span>
+                    } @else {
+                      <span class="resultado denegado">Denegado</span>
+                    }
+                  </td>
+
+                  <td>
+                    @if (acceso.motivo !== '—') {
+                      <span class="motivo">{{ acceso.motivo }}</span>
+                    } @else {
+                      —
+                    }
+                  </td>
+                </tr>
+              }
+
+              @if (accesos.length === 0) {
+                <tr>
+                  <td colspan="6">No hay accesos registrados.</td>
+                </tr>
+              }
+
+            </tbody>
+
+          </table>
+        </div>
+
+      </article>
+
+      <!-- ACCIONES RÁPIDAS -->
+      <aside class="panel acciones-panel">
+
+        <h2>Acciones rápidas</h2>
+
+        <button class="boton-principal">
+          Generar cuotas del mes
+        </button>
+
+        <button class="boton-secundario">
+          Nuevo socio
+        </button>
+
+        <button class="boton-secundario">
+          Ver informes de ingresos
+        </button>
+
+        <p class="nota">
+          Al generar cuotas, los socios con 2 o más cuotas pendientes
+          pasan a inactivos.
+        </p>
+
+      </aside>
+
+    </section>
+
+    <footer>
+      © 2026 FITZONE · PANEL DE ADMINISTRACIÓN
+    </footer>
+
+  </main>
+
+</div>

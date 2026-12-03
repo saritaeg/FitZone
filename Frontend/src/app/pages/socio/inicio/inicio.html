@@ -1,0 +1,200 @@
+<div class="socio-container">
+
+  <!-- MENÚ LATERAL -->
+  <aside class="sidebar">
+
+    <div class="logo">
+      <span class="logo-f">F</span>
+      <span>FitZone</span>
+    </div>
+
+    <nav class="menu">
+      <a class="menu-item activo">⌂ <span>Inicio</span></a>
+      <a class="menu-item">♙ <span>Mi ficha</span></a>
+      <a class="menu-item">€ <span>Mis cuotas</span></a>
+      <a class="menu-item">▦ <span>Actividades</span></a>
+      <a class="menu-item">▣ <span>Mis reservas</span></a>
+    </nav>
+
+    <div class="perfil">
+      <div class="perfil-nombre">
+        {{ socio?.nombre }} {{ socio?.apellidos }}
+      </div>
+      <small>Rol: socio</small>
+
+      <button class="cerrar-sesion" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="contenido">
+
+    <header class="cabecera">
+      <div>
+        <h1>
+          ¡Hola, {{ socio?.nombre || 'bienvenido/a' }}!
+        </h1>
+        <p>Este es tu espacio personal de FitZone.</p>
+      </div>
+
+      <div class="notificaciones">♧</div>
+    </header>
+
+    <!-- BANNER -->
+    <section class="banner">
+      <div class="banner-texto">
+        <span>FITZONE</span>
+        <h2>Disciplina hoy,<br>resultados mañana.</h2>
+      </div>
+    </section>
+
+    <!-- TARJETAS -->
+    <section class="estadisticas">
+
+      <article class="tarjeta">
+        <span class="tarjeta-titulo">Mi plan</span>
+        <h2>{{ dashboard?.plan?.nombre || 'Sin plan' }}</h2>
+        <small>
+          {{ dashboard?.plan?.precioMensual ?? '' }}
+          {{ dashboard?.plan ? '€/mes' : '' }}
+        </small>
+      </article>
+
+      <article class="tarjeta">
+        <span class="tarjeta-titulo">Estado</span>
+
+        <div class="estado verde">
+          {{ socio?.activo || 'Cargando...' }}
+        </div>
+
+        <small>Socio de FitZone</small>
+      </article>
+
+      <article class="tarjeta">
+        <span class="tarjeta-titulo">Última cuota</span>
+
+        <div class="estado verde" *ngIf="cuotas.length > 0">
+          {{ cuotas[0].estado }}
+        </div>
+
+        <div *ngIf="cuotas.length === 0">
+          Sin cuotas
+        </div>
+
+        <small *ngIf="cuotas.length > 0">
+          {{ nombreMes(cuotas[0].mes) }} {{ cuotas[0].anio }}
+        </small>
+      </article>
+
+      <article class="tarjeta">
+        <span class="tarjeta-titulo">Mis reservas</span>
+        <h2>{{ reservas.length }}</h2>
+        <small>Reservas registradas</small>
+      </article>
+
+    </section>
+
+    <!-- DOS COLUMNAS -->
+    <section class="paneles">
+
+      <!-- ACTIVIDADES -->
+      <article class="panel actividades-panel">
+
+        <div class="panel-cabecera">
+          <h3>Actividades del día</h3>
+        </div>
+
+        <div class="actividad" *ngFor="let actividad of actividades">
+
+          <div class="actividad-info">
+            <strong>{{ actividad.nombre }}</strong>
+
+            <small>
+              {{ actividad.monitor }} · {{ actividad.sala }}
+            </small>
+
+            <small>
+              {{ actividad.dia }} · {{ actividad.hora }}
+            </small>
+
+            <span class="plazas" *ngIf="actividad.plazasLibres > 0">
+              {{ actividad.plazasLibres }} plazas libres
+            </span>
+
+            <span
+              class="estado-actividad completa"
+              *ngIf="actividad.plazasLibres <= 0">
+              Sin plazas
+            </span>
+          </div>
+
+        </div>
+
+        <p class="vacio" *ngIf="actividades.length === 0">
+          No hay actividades disponibles para hoy.
+        </p>
+
+      </article>
+
+      <!-- COLUMNA DERECHA -->
+      <div class="columna-derecha">
+
+        <!-- RESERVAS -->
+        <article class="panel">
+
+          <div class="panel-cabecera">
+            <h3>Mis reservas</h3>
+          </div>
+
+          <div class="reserva" *ngFor="let reserva of reservas">
+            <strong>{{ reserva.actividad }}</strong>
+            <small>
+              {{ reserva.dia }} · {{ reserva.hora }}
+            </small>
+            <small>Estado: {{ reserva.estado }}</small>
+          </div>
+
+          <p class="vacio" *ngIf="reservas.length === 0">
+            No tienes reservas registradas.
+          </p>
+
+        </article>
+
+        <!-- CUOTAS -->
+        <article class="panel cuotas-panel">
+
+          <div class="panel-cabecera">
+            <h3>Mis cuotas</h3>
+            <span>Historial</span>
+          </div>
+
+          <div class="cuota" *ngFor="let cuota of cuotas">
+            <strong>
+              {{ nombreMes(cuota.mes) }} {{ cuota.anio }}
+            </strong>
+
+            <span class="estado verde">
+              {{ cuota.estado }}
+            </span>
+          </div>
+
+          <p class="vacio" *ngIf="cuotas.length === 0">
+            No tienes cuotas registradas.
+          </p>
+
+        </article>
+
+      </div>
+
+    </section>
+
+    <footer>
+      © 2026 FITZONE · TU GIMNASIO, TU ESPACIO
+    </footer>
+
+  </main>
+
+</div>

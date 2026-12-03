@@ -1,0 +1,112 @@
+
+<div class="login-container">
+
+  <div class="login-imagen">
+    <div class="imagen-contenido">
+
+      <div class="logo">
+        <span class="logo-icon">F</span>
+        <span>FITZONE</span>
+      </div>
+
+      <div class="mensaje-imagen">
+        <span class="etiqueta">TU GIMNASIO</span>
+        <h1>Supera tus límites.<br>Alcanza tus metas.</h1>
+        <p>El esfuerzo de hoy construye los resultados de mañana.</p>
+      </div>
+
+      <div class="imagen-pie">
+        <span>FUERZA · CONSTANCIA · EVOLUCIÓN</span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="login-formulario">
+
+    <div class="formulario-contenido">
+
+      <div class="logo-movil">
+        <span class="logo-icon">F</span>
+        <span>FITZONE</span>
+      </div>
+
+      <div class="encabezado">
+        <span class="bienvenida">BIENVENIDO/A A FITZONE</span>
+        <h2>Inicia sesión</h2>
+        <p>Introduce tus datos para acceder a tu cuenta.</p>
+      </div>
+
+      <form (ngSubmit)="iniciarSesion()" #loginForm="ngForm">
+
+        <div class="campo">
+          <label for="usuario">Usuario</label>
+          <input
+            type="text"
+            id="usuario"
+            name="nomContraseña"
+            [(ngModel)]="usuario"
+            placeholder="Introduce tu usuario"
+            required
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="contrasena">Contraseña</label>
+
+          <div class="input-contrasena">
+            <input
+              [type]="mostrarContrasena ? 'text' : 'password'"
+              id="contrasena"
+              name="contraseña"
+              [(ngModel)]="clave"
+              placeholder="Introduce tu contraseña"
+              required
+              autocomplete="current-password"
+            />
+
+            <button
+              type="button"
+              class="boton-ver"
+              (click)="mostrarContrasena = !mostrarContrasena"
+            >
+              {{ mostrarContrasena ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+        </div>
+
+        @if (error) {
+          <div class="mensaje-error">
+            {{ error }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="boton-login"
+          [disabled]="loginForm.invalid || cargando"
+        >
+          {{ cargando ? 'Accediendo...' : 'Iniciar sesión' }}
+          @if (!cargando) {
+            <span>→</span>
+          }
+        </button>
+
+      </form>
+
+      <div class="separador"></div>
+
+      <p class="texto-inferior">
+        Acceso exclusivo para usuarios registrados en FitZone.
+      </p>
+
+    </div>
+
+    <div class="copyright">
+      © 2026 FITZONE · TODOS LOS DERECHOS RESERVADOS
+    </div>
+
+  </div>
+
+</div>
