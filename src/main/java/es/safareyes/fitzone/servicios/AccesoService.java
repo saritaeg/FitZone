@@ -3,13 +3,19 @@ package es.safareyes.fitzone.servicios;
 import es.safareyes.fitzone.dto.AforoDTO;
 import es.safareyes.fitzone.dto.EntradaDTO;
 import es.safareyes.fitzone.dto.ResultadoEntradaDTO;
+import es.safareyes.fitzone.dto.DashboardAdminDTO;
+import java.time.LocalDate;
+import java.math.BigDecimal;
 import es.safareyes.fitzone.modelos.Acceso;
 import es.safareyes.fitzone.modelos.Cuota;
 import es.safareyes.fitzone.modelos.Socio;
 import es.safareyes.fitzone.repositorios.IAccesoRepository;
 import es.safareyes.fitzone.repositorios.ICuotaRepository;
 import es.safareyes.fitzone.repositorios.ISocioRepository;
-
+import es.safareyes.fitzone.dto.AccesoAdminDTO;
+import es.safareyes.fitzone.modelos.Acceso;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -114,6 +120,63 @@ public class AccesoService {
                 true,
                 "Entrada permitida",
                 null
+        );
+    }
+    // Obtener los accesos para el dashboard del administrador
+    public List<AccesoAdminDTO> obtenerAccesosDashboard() {
+
+        List<Acceso> accesos = accesoRepository.buscarUltimosAccesos();
+
+        return accesos.stream()
+                .map(acceso -> {
+
+                    String tipo = acceso.getHoraSalida() == null
+                            ? "Entrada"
+                            : "Salida";
+
+                    String motivo = acceso.getMotivoDenegacion() == null
+                            ? "—"
+                            : acceso.getMotivoDenegacion().toString();
+
+                    return new AccesoAdminDTO(
+                            acceso.getFecha(),
+                            acceso.getHoraEntrada(),
+                            acceso.getSocio().getNombre(),
+                            acceso.getSocio().getApellidos(),
+                            acceso.getSocio().getDni(),
+                            tipo,
+                            acceso.getTipoResultado().toString(),
+                            motivo
+                    );
+                })
+                .collect(Collectors.toList());
+    }
+    public DashboardAdminDTO obtenerEstadisticasDashboard() {
+
+        // Obtener el mes y año actuales
+        LocalDate fechaActual = LocalDate.now();
+        int mes = fechaActual.getMonthValue();
+        int anio = fechaActual.getYear();
+
+        // Consultar los datos en los repositorios
+        long personasDentro = accesoRepository.contarPersonasDentro();
+        int aforoMaximo = 150;
+
+        long sociosActivos = socioRepository.contarSociosActivos();
+        long sociosInactivos = socioRepository.contarSociosInactivos();
+
+        long cuotasPendientes = cuotaRepository.contarCuotasPendientesDelMes(mes, anio);
+
+        BigDecimal ingresosMes = cuotaRepository.sumarIngresosCuotasPagadasDelMes(mes, anio);
+
+        // Devolver todos los datos
+        return new DashboardAdminDTO(
+                personasDentro,
+                aforoMaximo,
+                sociosActivos,
+                sociosInactivos,
+                cuotasPendientes,
+                ingresosMes
         );
     }
     // POST 5: Registrar salida del gimnasio

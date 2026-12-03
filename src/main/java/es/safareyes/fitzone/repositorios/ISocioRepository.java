@@ -41,7 +41,15 @@ public interface ISocioRepository extends JpaRepository<Socio, Integer> {
     boolean existsByEmail(String email);
     // Comprobar si otro socio ya utiliza ese email
     boolean existsByEmailAndIdNot(String email, Integer id);
+    // Contar socios activos
+    @Query(value = "SELECT COUNT(*) FROM socio WHERE activo = 'ACTIVO'",
+            nativeQuery = true)
+    long contarSociosActivos();
 
+    // Contar socios inactivos
+    @Query(value = "SELECT COUNT(*) FROM socio WHERE activo = 'INACTIVO'",
+            nativeQuery = true)
+    long contarSociosInactivos();
     // Inactivar socios con dos o más cuotas pendientes
     @Modifying
     @Query(

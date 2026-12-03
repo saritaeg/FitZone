@@ -5,6 +5,7 @@ import es.safareyes.fitzone.dto.AltaSocioDTO;
 import es.safareyes.fitzone.dto.SocioDTO;
 import es.safareyes.fitzone.servicios.SocioService;
 import es.safareyes.fitzone.dto.ActualizarSocioDTO;
+import es.safareyes.fitzone.dto.DashboardSocioDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import es.safareyes.fitzone.dto.EstadoSocioDTO;
@@ -34,9 +35,20 @@ public class SocioController {
         return socioService.buscarSocios(nombre, apellidos, activo,
                 PageRequest.of(pagina, tamanio));
     }
+    // GET 3: Obtener mi propia ficha
+    @GetMapping("/mi-ficha")
+    public ResponseEntity<SocioDTO> obtenerMiFicha() {
 
+        return ResponseEntity.ok(socioService.obtenerMiFicha());
+    }
+    // GET: Obtener los datos del dashboard del socio
+    @GetMapping("/mi-dashboard")
+    public ResponseEntity<DashboardSocioDTO> obtenerMiDashboard() {
+
+        return ResponseEntity.ok(socioService.obtenerMiDashboard());
+    }
     // GET 2: Buscar socio por ID
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public ResponseEntity<SocioDTO> buscarPorId(@PathVariable Integer id) {
 
         Optional<SocioDTO> socio = socioService.buscarPorId(id);

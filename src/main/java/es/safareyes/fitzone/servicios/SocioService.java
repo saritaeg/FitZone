@@ -5,6 +5,15 @@ import es.safareyes.fitzone.dto.AltaSocioDTO;
 import es.safareyes.fitzone.dto.SocioDTO;
 import es.safareyes.fitzone.modelos.Plan;
 import es.safareyes.fitzone.modelos.Socio;
+import es.safareyes.fitzone.dto.DashboardSocioDTO;
+import es.safareyes.fitzone.dto.PlanSocioDTO;
+import es.safareyes.fitzone.dto.CuotaSocioDTO;
+import es.safareyes.fitzone.dto.ReservaSocioDTO;
+import es.safareyes.fitzone.repositorios.ICuotaRepository;
+import es.safareyes.fitzone.repositorios.IActividadRepository;
+import es.safareyes.fitzone.repositorios.IReservaRepository;
+import es.safareyes.fitzone.modelos.Cuota;
+import es.safareyes.fitzone.modelos.Reserva;
 import es.safareyes.fitzone.dto.EstadoSocioDTO;
 import es.safareyes.fitzone.modelos.Usuario;
 import es.safareyes.fitzone.repositorios.IUsuarioRepository;
@@ -16,6 +25,8 @@ import es.safareyes.fitzone.repositorios.ISocioPlanRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import es.safareyes.fitzone.repositorios.IPlanRepository;
+import es.safareyes.fitzone.dto.ActividadDTO;
+import java.util.List;
 import es.safareyes.fitzone.dto.ActualizarSocioDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -38,6 +49,9 @@ public class SocioService {
     private final IPlanRepository planRepository;
     private final IUsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ICuotaRepository cuotaRepository;
+    private final IActividadRepository actividadRepository;
+    private final IReservaRepository reservaRepository;
 
     // GET 1: Buscar socios
     public Page<SocioDTO> buscarSocios(String nombre, String apellidos, String activo, Pageable pageable) {
@@ -83,7 +97,88 @@ public class SocioService {
 
         return socioBuscado.map(this::convertirADTO);
     }
+    // GET: Obtener la ficha del socio que ha iniciado sesión
+    public SocioDTO obtenerMiFicha() {
 
+        Authentication autenticacion =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        Socio socio = socioRepository.buscarPorNombreUsuario(autenticacion.getName())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No se ha encontrado la ficha del socio"
+                ));
+
+        return convertirADTO(socio);
+    }
+    // GET: Obtener todos los datos del dashboard del socio
+    public DashboardSocioDTO obtenerMiDashboard() {
+
+        // Obtener el usuario que ha iniciado sesión
+        Authentication autenticacion =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        // Buscar al socio
+        Socio socio = socioRepository.buscarPorNombreUsuario(autenticacion.getName())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No se ha encontrado la ficha del socio"
+                ));
+
+        // Buscar el plan vigente
+        LocalDate hoy = LocalDate.now();
+
+        Optional<SocioPlan> socioPlan = socioPlanRepository
+                .buscarPlanVigenteDelSocio(socio.getId(), hoy)
+                .stream()
+                .findFirst();
+
+        PlanSocioDTO planDTO = null;
+
+        if (socioPlan.isPresent()) {
+            planDTO = new PlanSocioDTO(
+                    socioPlan.get().getPlan().getNombre(),
+                    socioPlan.get().getPlan().getPrecioMensual()
+            );
+        }
+
+        // Buscar las cuotas
+        List<CuotaSocioDTO> cuotasDTO = cuotaRepository
+                .findBySocio_IdOrderByAnioDescMesDesc(socio.getId())
+                .stream()
+                .map(cuota -> new CuotaSocioDTO(
+                        cuota.getMes(),
+                        cuota.getAnio(),
+                        cuota.getImporte(),
+                        cuota.getEstado().name()
+                ))
+                .toList();
+
+        // Buscar las actividades de hoy
+        List<ActividadDTO> actividadesDTO =
+                actividadRepository.buscarActividadesPorFecha(hoy);
+
+        // Buscar las reservas del socio
+        List<ReservaSocioDTO> reservasDTO = reservaRepository
+                .buscarReservasPorSocio(socio.getId())
+                .stream()
+                .map(reserva -> new ReservaSocioDTO(
+                        reserva.getActividad().getNombre(),
+                        reserva.getActividad().getFechaHoraInicio().toLocalDate().toString(),
+                        reserva.getActividad().getFechaHoraInicio().toLocalTime().toString(),
+                        reserva.getEstado().name()
+                ))
+                .toList();
+
+        // Devolver todos los datos
+        return new DashboardSocioDTO(
+                convertirADTO(socio),
+                planDTO,
+                cuotasDTO,
+                actividadesDTO,
+                reservasDTO
+        );
+    }
     // POST 1: Dar de alta un socio
     // POST 1: Dar de alta un socio
     @Transactional

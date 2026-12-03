@@ -11,7 +11,8 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface ICuotaRepository extends JpaRepository<Cuota, Integer> {
-
+    // Buscar todas las cuotas de un socio
+    List<Cuota> findBySocio_IdOrderByAnioDescMesDesc(Integer idSocio);
     @Query(
             value = "SELECT * FROM cuota WHERE id_socio = :idSocio ORDER BY anio DESC, mes DESC",
             countQuery = "SELECT COUNT(*) FROM cuota WHERE id_socio = :idSocio",
@@ -44,6 +45,23 @@ public interface ICuotaRepository extends JpaRepository<Cuota, Integer> {
             Integer mes,
             Integer anio,
             Cuota.EstadoCuota estado
+    );
+    // Contar cuotas pendientes de un mes
+    @Query(value = "SELECT COUNT(*) FROM cuota " +
+            "WHERE estado = 'PENDIENTE' AND mes = :mes AND anio = :anio",
+            nativeQuery = true)
+    long contarCuotasPendientesDelMes(
+            @Param("mes") Integer mes,
+            @Param("anio") Integer anio
+    );
+
+    // Sumar ingresos de las cuotas pagadas de un mes
+    @Query(value = "SELECT COALESCE(SUM(importe), 0) FROM cuota " +
+            "WHERE estado = 'PAGADO' AND mes = :mes AND anio = :anio",
+            nativeQuery = true)
+    java.math.BigDecimal sumarIngresosCuotasPagadasDelMes(
+            @Param("mes") Integer mes,
+            @Param("anio") Integer anio
     );
 
 

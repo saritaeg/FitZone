@@ -7,6 +7,8 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 import java.time.LocalDate;
 import java.util.List;
+import java.time.LocalDate;
+import java.util.List;
 
 public interface ISocioPlanRepository extends JpaRepository<SocioPlan, Integer> {
 
@@ -35,5 +37,16 @@ public interface ISocioPlanRepository extends JpaRepository<SocioPlan, Integer> 
     // Buscar el plan actual del socio
     Optional<SocioPlan> findFirstBySocio_IdAndFechaFinIsNullOrderByFechaInicioDesc(
             Integer idSocio
+    );
+    // Buscar el plan vigente de un socio
+    @Query("SELECT sp FROM SocioPlan sp " +
+            "JOIN FETCH sp.plan " +
+            "WHERE sp.socio.id = :idSocio " +
+            "AND sp.fechaInicio <= :fecha " +
+            "AND (sp.fechaFin IS NULL OR sp.fechaFin >= :fecha) " +
+            "ORDER BY sp.fechaInicio DESC")
+    List<SocioPlan> buscarPlanVigenteDelSocio(
+            @Param("idSocio") Integer idSocio,
+            @Param("fecha") LocalDate fecha
     );
 }
