@@ -1,6 +1,7 @@
+
 <div class="socio-container">
 
-  <!-- MENÚ LATERAL -->
+  <!-- MENÚ LATERAL FIJO -->
   <aside class="sidebar">
 
     <div class="logo">
@@ -9,17 +10,32 @@
     </div>
 
     <nav class="menu">
-      <a class="menu-item activo">⌂ <span>Inicio</span></a>
-      <a class="menu-item">♙ <span>Mi ficha</span></a>
-      <a class="menu-item">€ <span>Mis cuotas</span></a>
-      <a class="menu-item">▦ <span>Actividades</span></a>
-      <a class="menu-item">▣ <span>Mis reservas</span></a>
+      <a class="menu-item activo">
+        <span>Inicio</span>
+      </a>
+
+      <a class="menu-item">
+        <span>Mi ficha</span>
+      </a>
+
+      <a class="menu-item">
+        <span>Mis cuotas</span>
+      </a>
+
+      <a class="menu-item">
+        <span>Actividades</span>
+      </a>
+
+      <a class="menu-item">
+        <span>Mis reservas</span>
+      </a>
     </nav>
 
     <div class="perfil">
       <div class="perfil-nombre">
         {{ socio?.nombre }} {{ socio?.apellidos }}
       </div>
+
       <small>Rol: socio</small>
 
       <button class="cerrar-sesion" (click)="cerrarSesion()">
@@ -34,13 +50,15 @@
 
     <header class="cabecera">
       <div>
+        <span class="subtitulo">ÁREA PERSONAL</span>
+
         <h1>
           ¡Hola, {{ socio?.nombre || 'bienvenido/a' }}!
         </h1>
+
         <p>Este es tu espacio personal de FitZone.</p>
       </div>
 
-      <div class="notificaciones">♧</div>
     </header>
 
     <!-- BANNER -->
@@ -48,15 +66,18 @@
       <div class="banner-texto">
         <span>FITZONE</span>
         <h2>Disciplina hoy,<br>resultados mañana.</h2>
+        <p>Tu esfuerzo de hoy construye tu mejor versión.</p>
       </div>
     </section>
 
-    <!-- TARJETAS -->
+    <!-- TARJETAS DE ESTADÍSTICAS -->
     <section class="estadisticas">
 
       <article class="tarjeta">
         <span class="tarjeta-titulo">Mi plan</span>
+
         <h2>{{ dashboard?.plan?.nombre || 'Sin plan' }}</h2>
+
         <small>
           {{ dashboard?.plan?.precioMensual ?? '' }}
           {{ dashboard?.plan ? '€/mes' : '' }}
@@ -91,20 +112,25 @@
 
       <article class="tarjeta">
         <span class="tarjeta-titulo">Mis reservas</span>
+
         <h2>{{ reservas.length }}</h2>
+
         <small>Reservas registradas</small>
       </article>
 
     </section>
 
-    <!-- DOS COLUMNAS -->
+    <!-- PANELES PRINCIPALES -->
     <section class="paneles">
 
       <!-- ACTIVIDADES -->
       <article class="panel actividades-panel">
 
         <div class="panel-cabecera">
-          <h3>Actividades del día</h3>
+          <div>
+            <span class="etiqueta-seccion">ENTRENAMIENTOS</span>
+            <h3>Actividades del día</h3>
+          </div>
         </div>
 
         <div class="actividad" *ngFor="let actividad of actividades">
@@ -146,14 +172,19 @@
         <article class="panel">
 
           <div class="panel-cabecera">
-            <h3>Mis reservas</h3>
+            <div>
+              <span class="etiqueta-seccion">PLANIFICACIÓN</span>
+              <h3>Mis reservas</h3>
+            </div>
           </div>
 
           <div class="reserva" *ngFor="let reserva of reservas">
             <strong>{{ reserva.actividad }}</strong>
+
             <small>
               {{ reserva.dia }} · {{ reserva.hora }}
             </small>
+
             <small>Estado: {{ reserva.estado }}</small>
           </div>
 
@@ -167,7 +198,11 @@
         <article class="panel cuotas-panel">
 
           <div class="panel-cabecera">
-            <h3>Mis cuotas</h3>
+            <div>
+              <span class="etiqueta-seccion">PAGOS</span>
+              <h3>Mis cuotas</h3>
+            </div>
+
             <span>Historial</span>
           </div>
 
@@ -192,7 +227,7 @@
     </section>
 
     <footer>
-      © 2026 FITZONE · TU GIMNASIO, TU ESPACIO
+      2026 FITZONE · TU GIMNASIO, TU ESPACIO
     </footer>
 
   </main>

@@ -1,6 +1,6 @@
 export interface AccesoAdminDTO {
   fecha: string;
-  horaEntrada: string;
+  hora: string;
   nombreSocio: string;
   apellidosSocio: string;
   dni: string;

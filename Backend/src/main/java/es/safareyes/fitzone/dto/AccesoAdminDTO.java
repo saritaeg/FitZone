@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 public class AccesoAdminDTO {
 
     private LocalDate fecha;
-    private LocalDateTime horaEntrada;
+    private LocalDateTime hora;
 
     private String nombreSocio;
     private String apellidosSocio;

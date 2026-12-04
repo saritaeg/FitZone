@@ -9,3 +9,11 @@ export interface SocioDTO {
   fechaAlta: string;
   activo: string;
 }
+
+export interface PaginaSociosDTO {
+  content: SocioDTO[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}

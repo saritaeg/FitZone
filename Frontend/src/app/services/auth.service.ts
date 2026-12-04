@@ -67,7 +67,7 @@ export class AuthService {
     if (rol === 'ADMIN') {
       this.router.navigate(['/administrador/dashboard']);
     } else if (rol === 'RECEPCION') {
-      this.router.navigate(['/recepcion/dashboard']);
+      this.router.navigate(['/recepcion/torno']);
     } else if (rol === 'SOCIO') {
       this.router.navigate(['/socio/inicio']);
     } else {

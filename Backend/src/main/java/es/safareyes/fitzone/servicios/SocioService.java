@@ -416,4 +416,5 @@ public class SocioService {
                 socio.getActivo().name()
         );
     }
+
 }

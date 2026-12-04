@@ -1,0 +1,143 @@
+
+.pagina-socios {
+  padding: 30px;
+  background: #f5f7fb;
+  min-height: 100vh;
+  color: #263449;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.cabecera h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.cabecera p {
+  color: #8490a2;
+  margin-top: 7px;
+}
+
+.btn-nuevo {
+  background: #2878d0;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.filtros {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.buscador {
+  flex: 1;
+  min-width: 220px;
+}
+
+.filtros input,
+.filtros select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce2eb;
+  border-radius: 8px;
+  background: white;
+  color: #263449;
+  outline: none;
+}
+
+.filtros select {
+  width: 180px;
+}
+
+.btn-filtrar {
+  background: #263449;
+  color: white;
+  border: none;
+  padding: 0 22px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tabla-contenedor {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  overflow-x: auto;
+}
+
+.tabla-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.tabla-cabecera h2 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.tabla-cabecera span {
+  color: #8994a5;
+  font-size: 13px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th {
+  background: #f5f7fb;
+  color: #718096;
+  font-size: 13px;
+  padding: 15px;
+}
+
+td {
+  padding: 17px 15px;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 14px;
+}
+
+.sin-datos {
+  text-align: center;
+  color: #8994a5;
+  padding: 35px;
+}
+
+@media (max-width: 700px) {
+  .pagina-socios {
+    padding: 18px;
+  }
+
+  .cabecera {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+
+  .filtros {
+    flex-direction: column;
+  }
+
+  .filtros select,
+  .btn-filtrar {
+    width: 100%;
+    padding: 12px;
+  }
+}

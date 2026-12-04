@@ -122,33 +122,47 @@ public class AccesoService {
                 null
         );
     }
-    // Obtener los accesos para el dashboard del administrador
     public List<AccesoAdminDTO> obtenerAccesosDashboard() {
 
         List<Acceso> accesos = accesoRepository.buscarUltimosAccesos();
 
         return accesos.stream()
-                .map(acceso -> {
+                .flatMap(acceso -> {
 
-                    String tipo = acceso.getHoraSalida() == null
-                            ? "Entrada"
-                            : "Salida";
+                    List<AccesoAdminDTO> movimientos = new java.util.ArrayList<>();
 
-                    String motivo = acceso.getMotivoDenegacion() == null
-                            ? "—"
-                            : acceso.getMotivoDenegacion().toString();
-
-                    return new AccesoAdminDTO(
-                            acceso.getFecha(),
+                    // Registrar el movimiento de entrada
+                    movimientos.add(new AccesoAdminDTO(
+                            acceso.getHoraEntrada().toLocalDate(),
                             acceso.getHoraEntrada(),
                             acceso.getSocio().getNombre(),
                             acceso.getSocio().getApellidos(),
                             acceso.getSocio().getDni(),
-                            tipo,
+                            "Entrada",
                             acceso.getTipoResultado().toString(),
-                            motivo
-                    );
+                            acceso.getMotivoDenegacion() == null
+                                    ? "—"
+                                    : acceso.getMotivoDenegacion().toString()
+                    ));
+
+                    // Si tiene hora de salida, añadir también ese movimiento
+                    if (acceso.getHoraSalida() != null) {
+                        movimientos.add(new AccesoAdminDTO(
+                                acceso.getHoraSalida().toLocalDate(),
+                                acceso.getHoraSalida(),
+                                acceso.getSocio().getNombre(),
+                                acceso.getSocio().getApellidos(),
+                                acceso.getSocio().getDni(),
+                                "Salida",
+                                "PERMITIDO",
+                                "—"
+                        ));
+                    }
+
+                    return movimientos.stream();
                 })
+                .sorted((a, b) -> b.getHora().compareTo(a.getHora()))
+                .limit(20)
                 .collect(Collectors.toList());
     }
     public DashboardAdminDTO obtenerEstadisticasDashboard() {

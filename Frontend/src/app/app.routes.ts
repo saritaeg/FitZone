@@ -35,6 +35,18 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/socio/inicio/inicio').then((m) => m.Inicio),
   },
   {
+    path: 'recepcion/socios',
+    canActivate: [roleGuard],
+    data: { roles: ['RECEPCION'] },
+    loadComponent: () => import('./pages/recepcion/socios/socios').then((m) => m.Socios),
+  },
+  {
+    path: 'recepcion/torno',
+    canActivate: [roleGuard],
+    data: { roles: ['RECEPCION'] },
+    loadComponent: () => import('./pages/recepcion/torno/torno').then((m) => m.Torno),
+  },
+  {
     path: '**',
     redirectTo: 'login',
   },

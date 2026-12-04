@@ -1,0 +1,101 @@
+
+<div class="pagina-socios">
+
+  <header class="cabecera">
+    <div>
+      <h1>Socios</h1>
+      <p>Gestiona los socios de FitZone</p>
+    </div>
+
+    <button class="btn-nuevo">
+      + Nuevo socio
+    </button>
+  </header>
+
+  <section class="filtros">
+
+    <div class="buscador">
+      <input
+        type="text"
+        placeholder="Buscar por nombre..."
+        [(ngModel)]="nombre"
+        (keyup.enter)="filtrar()">
+    </div>
+
+    <select [(ngModel)]="estado">
+      <option value="">Todos los estados</option>
+      <option value="ACTIVO">Activo</option>
+      <option value="INACTIVO">Inactivo</option>
+    </select>
+
+    <button class="btn-filtrar" (click)="filtrar()">
+      Filtrar
+    </button>
+
+  </section>
+
+  <section class="tabla-contenedor">
+
+    <div class="tabla-cabecera">
+      <h2>Listado de socios</h2>
+      <span>{{ totalSocios }} socios registrados</span>
+    </div>
+
+    <p *ngIf="cargando">Cargando socios...</p>
+
+    <p *ngIf="error">{{ error }}</p>
+
+    <table>
+      <thead>
+      <tr>
+        <th>Socio</th>
+        <th>DNI</th>
+        <th>Teléfono</th>
+        <th>Fecha de alta</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let socio of socios">
+        <td>{{ socio.nombre }} {{ socio.apellidos }}</td>
+        <td>{{ socio.dni }}</td>
+        <td>{{ socio.telefono }}</td>
+        <td>{{ socio.fechaAlta | date:'dd/MM/yyyy' }}</td>
+        <td>
+            <span [class.activo]="socio.activo === 'ACTIVO'"
+                  [class.inactivo]="socio.activo === 'INACTIVO'">
+              {{ socio.activo }}
+            </span>
+        </td>
+        <td>
+          <button>Ver</button>
+        </td>
+      </tr>
+
+      <tr *ngIf="!cargando && socios.length === 0">
+        <td colspan="6" class="sin-datos">
+          No hay socios para mostrar.
+        </td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="paginacion">
+      <button (click)="paginaAnterior()" [disabled]="pagina === 0">
+        Anterior
+      </button>
+
+      <span>Página {{ pagina + 1 }} de {{ totalPaginas || 1 }}</span>
+
+      <button
+        (click)="paginaSiguiente()"
+        [disabled]="pagina + 1 >= totalPaginas">
+        Siguiente
+      </button>
+    </div>
+
+  </section>
+
+</div>

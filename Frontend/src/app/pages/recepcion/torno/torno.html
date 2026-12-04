@@ -1,0 +1,260 @@
+<div class="recepcion-container">
+
+  <!-- MENÚ LATERAL -->
+  <aside class="sidebar">
+
+    <div class="logo">
+      <span class="logo-f">F</span>
+      <span>FitZone</span>
+    </div>
+
+    <nav class="menu">
+      <a
+        class="menu-item"
+        routerLink="/recepcion/torno"
+        routerLinkActive="activo"
+        [routerLinkActiveOptions]="{ exact: true }">
+        <span>Torno</span>
+      </a>
+
+      <a
+        class="menu-item"
+        routerLink="/recepcion/socios"
+        routerLinkActive="activo">
+        <span>Socios</span>
+      </a>
+
+      <a
+        class="menu-item"
+        routerLink="/recepcion/cuotas"
+        routerLinkActive="activo">
+        <span>Cobro de cuotas</span>
+      </a>
+    </nav>
+
+    <div class="perfil">
+      <div class="perfil-nombre">Recepción</div>
+      <small>Rol: recepción</small>
+
+      <button class="cerrar-sesion" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="contenido">
+
+    <header class="cabecera">
+      <div>
+        <span class="subtitulo">ÁREA DE RECEPCIÓN</span>
+        <h1>Control de acceso</h1>
+        <p>Gestiona las entradas y salidas de los socios de FitZone</p>
+      </div>
+    </header>
+
+    <!-- ZONA SUPERIOR -->
+    <section class="zona-control">
+
+      <!-- GESTIONAR ACCESO -->
+      <article class="acceso-card">
+
+        <div class="titulo-seccion">
+          <div>
+            <span class="etiqueta-seccion">TORNO</span>
+            <h2>Gestionar acceso</h2>
+            <p>Introduce el DNI del socio para registrar su movimiento</p>
+          </div>
+        </div>
+
+        <div class="formulario">
+          <label for="dni">DNI del socio</label>
+
+          <input
+            id="dni"
+            type="text"
+            placeholder="Ej. 12345678A"
+            [(ngModel)]="dni"
+            (keyup.enter)="registrarEntrada()"
+          />
+
+          <div class="botones">
+            <button
+              class="btn-entrada"
+              (click)="registrarEntrada()"
+              [disabled]="cargando">
+              Registrar entrada
+            </button>
+
+            <button
+              class="btn-salida"
+              (click)="registrarSalida()"
+              [disabled]="cargando">
+              Registrar salida
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="cargando" class="mensaje cargando">
+          Procesando solicitud...
+        </div>
+
+        <div
+          *ngIf="resultado"
+          class="mensaje"
+          [class.permitido]="resultado.permitido"
+          [class.denegado]="!resultado.permitido">
+
+          <strong>
+            {{ resultado.permitido ? 'Acceso permitido' : 'Acceso denegado' }}
+          </strong>
+
+          <p>{{ resultado.mensaje }}</p>
+
+          <small *ngIf="resultado.motivo">
+            Motivo: {{ resultado.motivo }}
+          </small>
+        </div>
+
+        <div *ngIf="error" class="mensaje denegado">
+          {{ error }}
+        </div>
+
+      </article>
+
+      <!-- AFORO -->
+      <article class="aforo-card">
+
+        <div class="aforo-cabecera">
+          <span class="etiqueta-seccion">OCUPACIÓN ACTUAL</span>
+        </div>
+        <h2>Personas dentro</h2>
+        <p class="aforo-descripcion">Socios que se encuentran ahora mismo en el gimnasio</p>
+
+        <div class="aforo-numero">
+          <strong>{{ aforo?.personasDentro ?? '-' }}</strong>
+          <span>/ {{ aforo?.aforoMaximo ?? 150 }}</span>
+        </div>
+
+        <div class="barra-aforo">
+          <div
+            class="barra-aforo-progreso"
+            [style.width.%]="aforo && aforo.aforoMaximo > 0
+              ? (aforo.personasDentro / aforo.aforoMaximo) * 100
+              : 0">
+          </div>
+        </div>
+
+        <div class="aforo-pie">
+          <span>Ocupación del gimnasio</span>
+          <strong>
+            {{ aforo && aforo.aforoMaximo > 0
+            ? ((aforo.personasDentro / aforo.aforoMaximo) * 100 | number:'1.0-0') + '%'
+            : '0%' }}
+          </strong>
+        </div>
+
+        <div class="aforo-info">
+          <span class="punto-verde"></span>
+          Aforo actualizado automáticamente
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- ÚLTIMOS ACCESOS -->
+    <section class="acceso-card registros-card">
+
+      <div class="registros-cabecera">
+        <div>
+          <span class="etiqueta-seccion">ACTIVIDAD RECIENTE</span>
+          <h2>Últimos accesos</h2>
+          <p>Registro de las entradas y salidas del gimnasio</p>
+        </div>
+
+        <span class="actualizacion">
+          <span class="punto-verde"></span>
+          Actualización automática
+        </span>
+      </div>
+
+      <div *ngIf="cargandoAccesos" class="cargando-registros">
+        Cargando registros...
+      </div>
+
+      <div class="tabla-scroll" *ngIf="!cargandoAccesos">
+
+        <table class="tabla-accesos">
+          <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Socio</th>
+            <th>DNI</th>
+            <th>Movimiento</th>
+            <th>Resultado</th>
+            <th>Motivo</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr *ngFor="let acceso of ultimosAccesos">
+
+            <td>{{ acceso.fecha | date:'dd/MM/yyyy' }}</td>
+
+            <td class="hora-acceso">
+              {{ acceso.hora | date:'HH:mm:ss' }}
+            </td>
+
+            <td class="nombre-socio">
+              {{ acceso.nombreSocio }} {{ acceso.apellidosSocio }}
+            </td>
+
+            <td>{{ acceso.dni }}</td>
+
+            <td>
+                <span
+                  class="etiqueta-movimiento"
+                  [class.entrada]="acceso.tipo === 'Entrada'"
+                  [class.salida]="acceso.tipo === 'Salida'">
+                  {{ acceso.tipo }}
+                </span>
+            </td>
+
+            <td>
+                <span
+                  class="etiqueta-resultado"
+                  [class.resultado-ok]="acceso.resultado === 'PERMITIDO'"
+                  [class.resultado-error]="acceso.resultado === 'DENEGADO'">
+                  {{ acceso.resultado === 'PERMITIDO' ? 'Permitido' : 'Denegado' }}
+                </span>
+            </td>
+
+            <td class="motivo-acceso">
+              {{ acceso.resultado === 'DENEGADO' ? acceso.motivo : '—' }}
+            </td>
+
+          </tr>
+
+          <tr *ngIf="ultimosAccesos.length === 0">
+            <td colspan="7" class="sin-accesos">
+              <strong>No hay movimientos registrados</strong>
+              <small>Cuando se registre una entrada o salida aparecerá aquí.</small>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+    <footer>
+      2026 FITZONE · TU GIMNASIO, TU ESPACIO
+    </footer>
+
+  </main>
+
+</div>
